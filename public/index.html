@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarUsato — Monitoraggio Istantaneo Annunci Usati Italia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Transizioni morbide e scrollbar pulita */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2); opacity: 0; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+    .live-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #10b981;
+      animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes slideInTop {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-enter {
+      animation: slideInTop 0.35s ease-out forwards;
+    }
+
+    /* ===== Restyling ===== */
+    body{background:radial-gradient(900px 420px at 8% -5%,#e0e7ff 0%,transparent 60%),radial-gradient(800px 400px at 100% 0%,#d1fae5 0%,transparent 55%),#f8fafc;background-attachment:fixed}
+    header{border-bottom:1px solid transparent!important;box-shadow:0 1px 0 #e2e8f0,0 8px 24px -16px rgba(79,70,229,.35)!important}
+    .bg-indigo-600{background-image:linear-gradient(135deg,#6366f1,#4338ca)}
+    .bg-indigo-600:hover{filter:brightness(1.08)}
+    aside>div:first-child,section>div:first-child{border-radius:1.25rem!important;box-shadow:0 10px 30px -18px rgba(15,23,42,.35)!important;border-color:#e8ecf4!important}
+    @media(min-width:1024px){aside{position:sticky;top:5.5rem}}
+    article{border-radius:1.25rem!important;border-color:#e8ecf4!important;box-shadow:0 6px 20px -14px rgba(15,23,42,.45)!important;transition:transform .2s ease,box-shadow .2s ease!important}
+    article:hover{transform:translateY(-4px);box-shadow:0 18px 34px -16px rgba(79,70,229,.45)!important}
+    article h3{letter-spacing:-.01em}
+    #radarListContainer>div{border-radius:1rem!important}
+    #resultsTitle{font-size:1.15rem;font-weight:800;letter-spacing:-.02em;color:#0f172a}
+    #resultsTitle span{color:#4f46e5}
+    .no-scrollbar::-webkit-scrollbar,#radarListContainer::-webkit-scrollbar{height:6px;width:6px}
+    #radarListContainer::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9999px}
+    #detailModal>div,#homeModal>div,#newRadarModal>div{border-radius:1.5rem!important;animation:slideInTop .25s ease-out}
+    @media(max-width:1023px){
+      #radarListContainer{display:flex;overflow-x:auto;max-height:none!important;gap:.5rem;padding-bottom:.75rem}
+      #radarListContainer>div{min-width:250px;margin:0!important}
+    }
+    @media(max-width:640px){article h3{font-size:13px!important}article .text-xl{font-size:1.05rem}main{padding-left:.75rem;padding-right:.75rem}}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== HEADER FISSO ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Logo & Stato Live -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.35"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 019 9m-9-5a5 5 0 015 5m-5 0l4.5-4.5"></path>
+            <circle cx="12" cy="12" r="1.8" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">Radar<span class="text-indigo-600">Usato</span></span>
+            </div>
+          <p class="text-[11px] text-slate-500 hidden md:block">Subito • Vinted • Wallapop • FB Marketplace</p>
+        </div>
+      </div>
+
+      <!-- Azioni Header: Indirizzo Casa, Simula, Nuova Ricerca -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Pulsante Indirizzo Casa -->
+        <button id="btnOpenHomeModal" type="button"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition text-xs sm:text-sm font-medium max-w-[180px] sm:max-w-[270px]"
+          title="Imposta il tuo indirizzo di casa per calcolare i km esatti">
+          <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span id="headerHomeLabel" class="truncate">Casa: Via dell'Indipendenza 45, Bologna</span>
+        </button>
+
+        <!-- Pulsante + Nuova Ricerca -->
+        <button id="btnOpenNewRadarModal" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Nuova Ricerca</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENUTO PRINCIPALE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- ==================== SIDEBAR SINISTRA: LE TUE RICERCHE ==================== -->
+      <aside class="w-full lg:w-80 shrink-0 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                Le tue ricerche
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Clicca una ricerca per vedere i suoi risultati</p>
+            </div>
+            <span id="activeRadarCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">6 ricerche</span>
+          </div>
+
+          <!-- Voce Tutti gli annunci -->
+          <div class="p-2.5 border-b border-slate-100 bg-slate-50/60">
+            <button id="btnSelectAllRadars" type="button"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-xs">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span id="allLabel">Tutte le ricerche ▾</span>
+              </span>
+              <span id="totalListingsPill" class="text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-bold">0</span>
+            </button>
+          </div>
+
+          <!-- Lista Regole / Radar -->
+          <div id="radarListContainer" class="p-2.5 space-y-2 max-h-[460px] overflow-y-auto">
+            <!-- Popolato dinamicamente via JS -->
+          </div>
+
+          <!-- Footer Sidebar: Crea rapido + Simula mobile -->
+          <div class="p-3 bg-slate-50 border-t border-slate-100 flex flex-col gap-2">
+            <button id="btnSidebarNewRadar" type="button"
+              class="w-full py-2 px-3 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-100/70 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Aggiungi nuova ricerca
+            </button>
+            
+          </div>
+        </div>
+
+        <!-- Box Info Distanza & Anti-rumore -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-xs">
+          <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            Filtro Anti-Rumore Attivo
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Scartati automaticamente annunci <span class="text-white font-semibold">"cerco", "scatola vuota", "cover", "rotto"</span> e prezzi fuori mercato.
+          </p>
+        </div>
+      </aside>
+
+      <!-- ==================== COLONNA DESTRA: FILTRI + FEED ANNUNCI ==================== -->
+      <section class="flex-1 min-w-0 space-y-5">
+
+        <!-- Barra Filtri Superiore -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+          
+          <!-- Tab Piattaforme -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="platformTabsContainer">
+            <button type="button" data-platform="all"
+              class="platform-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-slate-900 text-white shadow-xs">
+              Tutte le piattaforme
+            </button>
+            <button type="button" data-platform="subito"
+              class="platform-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              Subito.it
+            </button>
+            <button type="button" data-platform="vinted"
+              class="platform-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+              Vinted
+            </button>
+            <button type="button" data-platform="wallapop"
+              class="platform-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-cyan-50 hover:text-cyan-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+              Wallapop
+            </button>
+            <button type="button" data-platform="facebook"
+              class="platform-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+              FB Marketplace
+            </button>
+          </div>
+
+          <!-- Controlli Ricerca, Distanza, Ordinamento -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <!-- Campo ricerca testuale -->
+            <div class="sm:col-span-5 relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input id="searchInput" type="text" placeholder="Cerca modello, città, quartiere..."
+                class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition" />
+              <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" title="Cancella testo">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Filtro Distanza / Consegna -->
+            <div class="sm:col-span-4">
+              <select id="distanceSelect"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-medium text-slate-700 transition">
+                <option value="all">Tutta Italia &amp; Spedizione</option>
+                <option value="5">Entro 5 km da casa</option>
+                <option value="15">Entro 15 km da casa</option>
+                <option value="50">Entro 50 km da casa</option>
+                <option value="pickup">Solo ritiro a mano</option>
+                <option value="shipping">Solo spedizione</option>
+              </select>
+            </div>
+
+            <!-- Ordinamento -->
+            <div class="sm:col-span-3">
+              <select id="sortSelect"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-medium text-slate-700 transition">
+                <option value="recent">Più recenti</option>
+                <option value="distance">Più vicini a casa</option>
+                <option value="discount">Maggior sconto %</option>
+                <option value="price_asc">Prezzo crescente</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Barra Riepilogo Risultati -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs text-slate-500">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span>Mostrando <strong id="resultsCountText" class="text-slate-900">0</strong> annunci verificati</span>
+              <span id="activeFilterSummary" class="hidden px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium"></span>
+            </div>
+            <button id="btnResetFilters" type="button" class="hidden text-indigo-600 hover:text-indigo-800 font-semibold underline">
+              Ripristina tutti i filtri
+            </button>
+          </div>
+        </div>
+
+        <h2 id="resultsTitle"></h2>
+        <!-- Griglia Annunci -->
+        <div id="listingsGrid" class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
+          <!-- Card popolate dinamicamente via JS -->
+        </div>
+
+        <!-- Stato Vuoto (se nessun risultato corrisponde ai filtri) -->
+        <div id="emptyStateBox" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">Nessun annuncio corrisponde ai filtri attuali</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Prova ad ampliare il raggio chilometrico da casa tua, cambiare piattaforma o selezionare "Tutte le ricerche".</p>
+          <button id="btnEmptyReset" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            Mostra tutti gli annunci
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2 text-[11px] leading-relaxed text-slate-400 space-y-1.5">
+    <p class="font-semibold text-slate-500">Made By Corrado</p>
+    <p><strong>Note legali.</strong> RadarUsato è un progetto indipendente e non è affiliato, sponsorizzato né approvato da Subito.it, Vinted, Wallapop o Facebook Marketplace: i nomi e i marchi appartengono ai rispettivi proprietari. Titoli, foto e descrizioni degli annunci appartengono a chi li ha pubblicati e restano sul sito originale, a cui rimanda il link.</p>
+    <p>Prezzi, disponibilità, distanze e la "media" sono indicativi e possono contenere errori o essere non aggiornati: la media si basa sui prezzi richiesti, non su quelli di vendita reali. Verifica sempre i dati sull'annuncio originale prima di acquistare. Il servizio è offerto "così com'è", senza garanzie, e non partecipa a trattative, pagamenti o spedizioni tra utenti.</p>
+    <p><strong>Privacy.</strong> Ricerche, indirizzo di casa e preferenze restano salvati solo nel tuo browser. L'indirizzo di casa viene inviato a OpenStreetMap (Nominatim) per calcolare le distanze; le parole che cerchi vengono inviate al server di RadarUsato per trovare gli annunci. Non ci sono account né cookie di profilazione. La pagina carica componenti da servizi esterni (Tailwind, Google Fonts, immagini degli annunci), che possono vedere il tuo indirizzo IP.</p>
+  </footer>
+
+  <!-- ==================== MODALE 1: IMPOSTA INDIRIZZO DI CASA ==================== -->
+  <div id="homeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Il tuo indirizzo di casa</h3>
+            <p class="text-xs text-slate-500">Calcola i km reali da casa tua a ogni annuncio</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="homeModal" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="homeAddressForm" class="p-5 space-y-4">
+        <div>
+          <label for="inputHomeStreet" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Via / Piazza e Numero Civico</label>
+          <input id="inputHomeStreet" type="text" required placeholder="Es. Via dell'Indipendenza 45"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+        </div>
+
+        <div>
+          <label for="inputHomeCity" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Città</label>
+          <input id="inputHomeCity" type="text" required placeholder="Es. Bologna"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+        </div>
+
+        <!-- Scorciatoie Indirizzi Rapidi -->
+        <div>
+          <p class="text-xs font-semibold text-slate-500 mb-2">Oppure scegli un indirizzo rapido:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="quickAddressButtons">
+            <button type="button" data-street="Via dell'Indipendenza 45" data-city="Bologna"
+              class="quick-addr-btn text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 text-xs font-medium text-slate-700 transition">
+              📍 Via dell'Indipendenza 45, Bologna
+            </button>
+            <button type="button" data-street="Via Torino 20" data-city="Milano"
+              class="quick-addr-btn text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 text-xs font-medium text-slate-700 transition">
+              📍 Via Torino 20, Milano
+            </button>
+            <button type="button" data-street="Via del Corso 100" data-city="Roma"
+              class="quick-addr-btn text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 text-xs font-medium text-slate-700 transition">
+              📍 Via del Corso 100, Roma
+            </button>
+            <button type="button" data-street="Via Roma 15" data-city="Torino"
+              class="quick-addr-btn text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 text-xs font-medium text-slate-700 transition">
+              📍 Via Roma 15, Torino
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="homeModal" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold">
+            Annulla
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+            Salva e ricalcola distanze
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 2: + NUOVA RICERCA / RADAR ==================== -->
+  <div id="newRadarModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base"><span id="radarModalTitle">Crea nuova ricerca</span></h3>
+            <p class="text-xs text-slate-500">Ricevi notifiche istantanee sugli annunci filtrati</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="newRadarModal" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="newRadarForm" class="p-5 space-y-4">
+        <div>
+          <label for="inputRadarKeyword" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Oggetto da monitorare *</label>
+          <div id="kwBox" class="flex flex-wrap items-center gap-1.5 w-full px-2.5 py-2 rounded-xl border border-slate-300 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 min-h-[42px]">
+            <input id="kwTyper" type="text" placeholder="Scrivi un oggetto e premi virgola (es. PlayStation 5)" class="flex-1 min-w-[140px] outline-none text-sm" />
+          </div>
+          <input type="hidden" id="inputRadarKeyword" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputRadarMaxPrice" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Prezzo Max (€) *</label>
+            <input id="inputRadarMaxPrice" type="number" min="5" max="50000" required value="350"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="inputRadarPlatform" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Piattaforma</label>
+            <select id="inputRadarPlatform"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white">
+              <option value="all">Tutte</option>
+              <option value="subito">Subito.it</option>
+              <option value="vinted">Vinted</option>
+              <option value="wallapop">Wallapop</option>
+              <option value="facebook">FB Marketplace</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputRadarExclude" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Parole da escludere (Anti-rumore)</label>
+          <div id="excludeBox" class="flex flex-wrap items-center gap-1.5 w-full px-2.5 py-2 rounded-xl border border-slate-300 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 min-h-[42px]">
+            <input id="excludeTyper" type="text" placeholder="Scrivi una parola e premi virgola" class="flex-1 min-w-[140px] outline-none text-sm" />
+          </div>
+          <input type="hidden" id="inputRadarExclude" />
+          <p class="text-[11px] text-slate-400 mt-1">Scrivi una parola e premi la virgola (o Invio): diventa un'etichetta. Tocca la × per toglierla.</p>
+        </div>
+        <input type="hidden" id="inputRadarId" />
+        <div>
+          <label for="inputRadarKm" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Raggio massimo da casa</label>
+          <select id="inputRadarKm" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white">
+            <option value="9999">Nessun limite</option><option value="5">5 km</option><option value="15">15 km</option><option value="30">30 km</option><option value="50">50 km</option><option value="100">100 km</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="newRadarModal" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold">
+            Annulla
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+            Salva ricerca
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 3: DETTAGLI ANNUNCIO, GALLERIA & MARGINE ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden my-auto">
+      
+      <!-- Header modale dettaglio -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="detailPlatformBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-rose-600 shrink-0">Subito.it</span>
+          <span id="detailTimeBadge" class="text-xs text-slate-500 truncate">Pubblicato 2 min fa</span>
+        </div>
+        <button type="button" data-close-modal="detailModal" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <!-- Colonna Foto Gallery + Tratta da Casa -->
+        <div class="md:col-span-6 p-5 bg-slate-50/80 border-b md:border-b-0 md:border-r border-slate-100 space-y-3">
+          <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-200 border border-slate-200">
+            <img id="detailMainPhoto" src="" alt="Foto annuncio" class="w-full h-full object-cover" />
+            <span id="detailDiscountTag" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold shadow-sm">-25%</span>
+          </div>
+
+          <!-- Miniature cliccabili -->
+          <div id="detailThumbnails" class="grid grid-cols-3 gap-2">
+            <!-- Popolato da JS -->
+          </div>
+
+          <!-- Box Distanza Visiva da Casa -->
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+                Distanza da casa tua
+              </span>
+              <span id="detailDistancePill" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-extrabold">2,4 km</span>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1 pt-1 border-t border-slate-100">
+              <p class="truncate"><span class="text-slate-400">Partenza:</span> <strong id="detailHomeOrigin" class="text-slate-800">Via dell'Indipendenza 45, Bologna</strong></p>
+              <p class="truncate"><span class="text-slate-400">Oggetto:</span> <strong id="detailItemDest" class="text-slate-800">Bologna (Centro)</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colonna Analisi Margine & Messaggio Rapido -->
+        <div class="md:col-span-6 p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 id="detailTitle" class="font-extrabold text-slate-900 text-lg leading-snug">Titolo Annuncio</h3>
+
+            <!-- Prezzi e Margine -->
+            <div class="grid grid-cols-3 gap-2 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <div>
+                <span class="block text-[11px] text-slate-500 font-medium">Prezzo</span>
+                <span id="detailPrice" class="text-base font-extrabold text-slate-900">540 €</span>
+              </div>
+              <div>
+                <button type="button" id="detailAvgInfo" class="block text-[11px] text-slate-500 font-medium underline decoration-dotted text-left">Media annunci ⓘ</button>
+                <span id="detailAvgPrice" class="text-sm font-semibold text-slate-500 line-through">720 €</span>
+              </div>
+              <div>
+                <span class="block text-[11px] text-emerald-700 font-semibold">Risparmio</span>
+                <span id="detailMargin" class="text-base font-extrabold text-emerald-700">+180 €</span>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Descrizione del venditore</h4>
+              <p id="detailDescription" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                Descrizione completa...
+              </p>
+            </div>
+
+            <!-- Messaggio modificabile -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="detailMessageInput" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Messaggio rapido al venditore</label>
+                <span class="text-[11px] text-slate-400">Modificabile</span>
+              </div>
+              <textarea id="detailMessageInput" rows="3"
+                class="w-full p-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-xs sm:text-sm text-slate-800"></textarea>
+            </div>
+          </div>
+
+          <!-- Azioni finali -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+            <a id="detailLink" target="_blank" rel="noopener" class="py-2.5 px-4 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold text-center">Vai all'annuncio ↗</a>
+            <button id="btnDetailCopyMsg" type="button"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              Copia messaggio pronto
+            </button>
+            <button type="button" data-close-modal="detailModal"
+              class="py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold">
+              Chiudi
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pickerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div><h3 class="font-bold text-slate-900 text-base">Le tue ricerche</h3><p class="text-xs text-slate-500">Spunta quelle che vuoi visualizzare</p></div>
+        <button type="button" data-close-modal="pickerModal" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 text-lg leading-none">✕</button>
+      </div>
+      <div id="pickerList" class="p-4 space-y-2 max-h-[50vh] overflow-y-auto"></div>
+      <div class="p-4 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div class="flex gap-3 text-xs font-semibold"><button id="pickAll" type="button" class="text-indigo-600">Seleziona tutte</button><button id="pickNone" type="button" class="text-slate-500">Nessuna</button></div>
+        <button id="pickApply" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Mostra</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="p-5 space-y-3">
+        <div class="flex items-center justify-between"><h3 class="font-bold text-slate-900 text-base">Come è calcolata la media</h3>
+          <button type="button" data-close-modal="infoModal" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 text-lg leading-none">✕</button></div>
+        <div id="infoBody" class="text-sm text-slate-600 space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATIVO ==================== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Database coordinate reali delle città italiane per il calcolo della distanza
+      const ITALIAN_CITIES = {
+        "bologna": { lat: 44.4949, lng: 11.3426, label: "Bologna" },
+        "casalecchio di reno": { lat: 44.4744, lng: 11.2775, label: "Casalecchio di Reno" },
+        "san lazzaro di savena": { lat: 44.4706, lng: 11.4048, label: "San Lazzaro di Savena" },
+        "modena": { lat: 44.6471, lng: 10.9252, label: "Modena" },
+        "ferrara": { lat: 44.8381, lng: 11.6198, label: "Ferrara" },
+        "parma": { lat: 44.8015, lng: 10.3279, label: "Parma" },
+        "reggio emilia": { lat: 44.6989, lng: 10.6297, label: "Reggio Emilia" },
+        "milano": { lat: 45.4642, lng: 9.1900, label: "Milano" },
+        "monza": { lat: 45.5845, lng: 9.2744, label: "Monza" },
+        "roma": { lat: 41.9028, lng: 12.4964, label: "Roma" },
+        "torino": { lat: 45.0703, lng: 7.6869, label: "Torino" },
+        "firenze": { lat: 43.7696, lng: 11.2558, label: "Firenze" },
+        "napoli": { lat: 40.8518, lng: 14.2681, label: "Napoli" },
+        "verona": { lat: 45.4384, lng: 10.9916, label: "Verona" },
+        "padova": { lat: 45.4064, lng: 11.8768, label: "Padova" },
+        "venezia": { lat: 45.4408, lng: 12.3155, label: "Venezia" },
+        "genova": { lat: 44.4056, lng: 8.9463, label: "Genova" },
+        "bari": { lat: 41.1171, lng: 16.8719, label: "Bari" },
+        "palermo": { lat: 38.1157, lng: 13.3615, label: "Palermo" },
+        "bergamo": { lat: 45.6983, lng: 9.6773, label: "Bergamo" },
+        "brescia": { lat: 45.5416, lng: 10.2118, label: "Brescia" }
+      };
+
+      // Helper per generare SVG fallback nitido se un'immagine esterna non carica
+      function buildFallbackSvg(title, accentHex = "#4f46e5") {
+        const safeText = (title || "Annuncio").slice(0, 26).replace(/[<>&"']/g, "");
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f1f5f9"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#g)"/>
+          <circle cx="400" cy="255" r="56" fill="${accentHex}" fill-opacity="0.14"/>
+          <path d="M376 268l16-20 12 15 16-22 20 27h-64z" fill="${accentHex}"/>
+          <circle cx="386" cy="238" r="6" fill="${accentHex}"/>
+          <text x="400" y="348" font-family="sans-serif" font-size="22" font-weight="700" fill="#1e293b" text-anchor="middle">${safeText}</text>
+          <text x="400" y="378" font-family="sans-serif" font-size="14" fill="#64748b" text-anchor="middle">Anteprima fotografica annuncio</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      // Configurazione piattaforme
+      const PLATFORMS = {
+        subito: { name: "Subito.it", badgeClass: "bg-rose-600", dotClass: "bg-rose-500" },
+        vinted: { name: "Vinted", badgeClass: "bg-teal-600", dotClass: "bg-teal-500" },
+        wallapop: { name: "Wallapop", badgeClass: "bg-cyan-600", dotClass: "bg-cyan-500" },
+        facebook: { name: "FB Marketplace", badgeClass: "bg-blue-600", dotClass: "bg-blue-600" }
+      };
+
+      // 2. Stato iniziale dell'applicazione
+      const defaultHome = {
+        street: "Via dell'Indipendenza 45",
+        city: "Bologna",
+        lat: 44.4989,
+        lng: 11.3426
+      };
+
+      let savedHome = null;
+      try {
+        savedHome = JSON.parse(localStorage.getItem("radarUsato_home_v1"));
+      } catch (e) {
+        savedHome = null;
+      }
+
+      const state = {
+        home: savedHome && savedHome.lat ? savedHome : defaultHome,
+        selectedPlatform: "all",
+        selectedRadarId: "all",
+        distanceFilter: "all",
+        searchQuery: "",
+        sortBy: "recent",
+        radars: [
+          {
+            id: "rad_iphone",
+            keyword: "iPhone 15 Pro",
+            maxPrice: 680,
+            platform: "all",
+            exclude: ["rotto", "cerco", "bloccato"],
+            active: true
+          },
+          {
+            id: "rad_switch",
+            keyword: "Nintendo Switch OLED",
+            maxPrice: 230,
+            platform: "all",
+            exclude: ["solo gioco", "joycon", "rotto"],
+            active: true
+          },
+          {
+            id: "rad_macbook",
+            keyword: "MacBook Air M2",
+            maxPrice: 780,
+            platform: "all",
+            exclude: ["ricambi", "bloccato", "cerco"],
+            active: true
+          },
+          {
+            id: "rad_bike",
+            keyword: "Bici da corsa",
+            maxPrice: 950,
+            platform: "all",
+            exclude: ["solo telaio", "ruote", "cerco"],
+            active: true
+          },
+          {
+            id: "rad_jordan",
+            keyword: "Sneaker Jordan",
+            maxPrice: 160,
+            platform: "vinted",
+            exclude: ["replica", "usurate"],
+            active: true
+          },
+          {
+            id: "rad_coffee",
+            keyword: "Macchina caffè",
+            maxPrice: 190,
+            platform: "all",
+            exclude: ["cialde", "guasta"],
+            active: true
+          }
+        ],
+        listings: [
+          {
+            id: "lst_101",
+            radarId: "rad_iphone",
+            title: "iPhone 15 Pro 128GB Titanio Naturale — Batteria 96% + Scatola",
+            price: 560,
+            avgPrice: 740,
+            platform: "subito",
+            city: "Bologna",
+            neighborhood: "Centro / Via Rizzoli",
+            lat: 44.4943,
+            lng: 11.3448,
+            delivery: "both",
+            minutesAgo: 2,
+            isNew: true,
+            description: "Vendo iPhone 15 Pro 128GB colore Titanio Naturale, sempre tenuto con cover e vetro temperato. Batteria al 96%, completo di scatola originale e cavo USB-C. Consegna a mano a Bologna centro o TuttoSubito.",
+            photos: [
+              "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80"
+            ]
+          },
+          {
+            id: "lst_102",
+            radarId: "rad_switch",
+            title: "Nintendo Switch OLED Bianca + Zelda Tears of the Kingdom + Custodia",
+            price: 195,
+            avgPrice: 270,
+            platform: "vinted",
+            city: "Casalecchio di Reno",
+            neighborhood: "Zona Meridiana",
+            lat: 44.4811,
+            lng: 11.2815,
+            delivery: "both",
+            minutesAgo: 6,
+            isNew: true,
+            description: "Console Nintendo Switch modello OLED bianca pari al nuovo, zero graffi sullo schermo, completa di dock TV, Joy-Con senza drift, alimentatore, custodia rigida e gioco Zelda TOTK.",
+            photos: [
+              "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=80"
+            ]
+          },
+          {
+            id: "lst_103",
+            radarId: "rad_macbook",
+            title: "MacBook Air 13\" M2 8GB / 256GB Mezzanotte — Solo 38 cicli batteria",
+            price: 690,
+            avgPrice: 890,
+            platform: "wallapop",
+            city: "Modena",
+            neighborhood: "Viale Buon Pastore",
+            lat: 44.6368,
+            lng: 10.9285,
+            delivery: "both",
+            minutesAgo: 14,
+            isNew: false,
+            description: "Apple MacBook Air chip M2 color Mezzanotte, tastiera italiana retroilluminata, solo 38 cicli di ricarica, caricatore MagSafe 3 e scatola inclusi. Disponibile a Modena o spedizione assicurata.",
+            photos: [
+              "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=800&q=80"
+            ]
+          },
+          {
+            id: "lst_104",
+            radarId: "rad_bike",
+            title: "Bici da corsa Bianchi Sprint Carbon Shimano 105 Disc Tg. 54",
+            price: 820,
+            avgPrice: 1180,
+            platform: "facebook",
+            city: "San Lazzaro di Savena",
+            neighborhood: "Idice / Via Emilia",
+            lat: 44.4675,
+            lng: 11.4122,
+            delivery: "pickup",
+            minutesAgo: 21,
+            isNew: false,
+            description: "Bici da corsa telaio monoscocca in carbonio, gruppo Shimano 105 11v freni a disco idraulici, taglia 54 (altezza 172-180 cm). Appena revisionata, pronta per pedalare. Solo ritiro a mano.",
+            photos: [
+              "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=800&q=80"
+            ]
+          },
+          {
+            id: "lst_105",
+            radarId: "rad_jordan",
+            title: "Nike Air Jordan 4 Retro Military Black Tg. 43 EU — Indossate 2 volte",
+            price: 135,
+            avgPrice: 210,
+            platform: "vinted",
+            city: "Milano",
+            neighborhood: "Porta Romana",
+            lat: 45.4516,
+            lng: 9.2022,
+            delivery: "shipping",
+            minutesAgo: 29,
+            isNew: false,
+            description: "Air Jordan 4 Retro Military Black originali numero 43 EU (9.5 US), complete di scatola originale e ricevuta SNKRS. Condizioni 9.5/10, spedizione immediata in double box.",
+            photos: [
+              "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80"
+            ]
+          },
+          {
+            id: "lst_106",
+            radarId: "rad_coffee",
+            title: "Macchina caffè espresso De'Longhi Dedica Arte EC885 + Macinacaffè",
+            price: 125,
+            avgPrice: 195,
+            platform: "subito",
+            city: "Bologna",
+            neighborhood: "Bolognina / Stazione",
+            lat: 44.5095,
+            lng: 11.3459,
+            delivery: "both",
+            minutesAgo: 38,
+            isNew: false,
+            description: "Macchina da caffè espresso manuale De'Longhi Dedica Arte in acciaio inox con lancia vapore professionale, pressino in metallo, braccetto e macinacaffè elettrico inclusi nel prezzo.",
+            photos: [
+              "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80",
+              "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80"
+            ]
+          }
+        ]
+      };
+
+      // Pool di annunci extra per il tasto "Simula arrivo"
+      const SIMULATED_ARRIVALS = [
+        {
+          radarId: "rad_iphone",
+          title: "iPhone 15 Pro 256GB Titanio Blu — Pari al nuovo con fattura",
+          price: 610,
+          avgPrice: 810,
+          platform: "subito",
+          city: "Bologna",
+          neighborhood: "Saragozza / Meloncello",
+          lat: 44.4895,
+          lng: 11.3145,
+          delivery: "both",
+          description: "iPhone 15 Pro 256GB Titanio Blu acquistato presso Apple Store, batteria 98%, zero segni di usura. Consegna a mano a Bologna Saragozza o spedizione.",
+          photos: [
+            "https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80"
+          ]
+        },
+        {
+          radarId: "rad_switch",
+          title: "Nintendo Switch OLED Edizione Zelda + Pro Controller Originale",
+          price: 215,
+          avgPrice: 300,
+          platform: "wallapop",
+          city: "Ferrara",
+          neighborhood: "Corso Giovecca",
+          lat: 44.8355,
+          lng: 11.6240,
+          delivery: "shipping",
+          description: "Edizione speciale Zelda Tears of the Kingdom completa di scatola, dock oro, alimentatore e Nintendo Switch Pro Controller nero originale.",
+          photos: [
+            "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=80"
+          ]
+        },
+        {
+          radarId: "rad_macbook",
+          title: "MacBook Air M2 16GB RAM 512GB SSD Grigio Siderale — Garanzia",
+          price: 750,
+          avgPrice: 990,
+          platform: "facebook",
+          city: "Bologna",
+          neighborhood: "Mazzini / Fossolo",
+          lat: 44.4820,
+          lng: 11.3810,
+          delivery: "pickup",
+          description: "Configurazione potenziata 16GB RAM e 512GB SSD, tenuto sempre su scrivania, batteria 99%. Ritiro a mano zona Mazzini.",
+          photos: [
+            "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=800&q=80"
+          ]
+        }
+      ];
+
+      let simulationIndex = 0;
+      state.visibleRadars = null;
+      function openRadarPicker() {
+        const vis = state.visibleRadars;
+        document.getElementById("pickerList").innerHTML = state.radars.map((r) => {
+          const n = state.listings.filter((l) => l.radarId === r.id).length;
+          return `<label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-300 cursor-pointer"><input type="checkbox" value="${r.id}" ${!vis || vis.includes(r.id) ? "checked" : ""} class="w-4 h-4 accent-indigo-600"><span class="flex-1 min-w-0"><span class="block font-bold text-sm text-slate-900 truncate">${r.keyword}</span><span class="text-[11px] text-slate-500">Max ${r.maxPrice}€ · ${n} annunci</span></span></label>`;
+        }).join("") || '<p class="text-sm text-slate-500">Nessuna ricerca salvata.</p>';
+        document.getElementById("pickerModal").classList.remove("hidden");
+      }
+      document.getElementById("pickAll").addEventListener("click", () => document.querySelectorAll("#pickerList input").forEach((c) => (c.checked = true)));
+      document.getElementById("pickNone").addEventListener("click", () => document.querySelectorAll("#pickerList input").forEach((c) => (c.checked = false)));
+      document.getElementById("pickApply").addEventListener("click", () => {
+        const ids = [...document.querySelectorAll("#pickerList input:checked")].map((c) => c.value);
+        state.visibleRadars = ids.length === state.radars.length ? null : ids;
+        state.selectedRadarId = "all";
+        document.getElementById("pickerModal").classList.add("hidden");
+        renderSidebarRadars(); renderListings();
+        setTimeout(scrollToResults, 50);
+      });
+      function showAvgInfo(avg, n) {
+        document.getElementById("infoBody").innerHTML = avg
+          ? `<p>La media è <strong>${avg} €</strong>, calcolata su <strong>${n} annunci</strong> simili che sono online adesso su Subito.it per la stessa ricerca.</p><p>Si sommano i prezzi richiesti dai venditori e si divide per il numero di annunci. Quando gli annunci sono almeno 10, il 10% più economico e il 10% più caro vengono scartati, per non farsi influenzare da prezzi fuori scala. Gli annunci con le tue parole da escludere non vengono contati.</p><p class="text-xs text-slate-500">Sono prezzi <em>richiesti</em>, non prezzi di vendita reali: i siti non pubblicano a quanto vengono venduti gli oggetti. Con ricerche molto generiche la media può includere anche accessori o modelli diversi.</p>`
+          : `<p>Per questo annuncio non c'è una media. Serve che il robot trovi almeno 5 annunci simili su Subito.it, e gli annunci di esempio non hanno una media.</p>`;
+        document.getElementById("infoModal").classList.remove("hidden");
+      }
+      document.getElementById("detailAvgInfo").addEventListener("click", () => showAvgInfo(state.detailAvg && state.detailAvg.avg, state.detailAvg && state.detailAvg.n));
+      function linkFor(item) {
+        if (item.url) return item.url;
+        const q = encodeURIComponent(item.kw || item.title);
+        return { subito: "https://www.subito.it/annunci-italia/vendita/usato/?q=", vinted: "https://www.vinted.it/catalog?search_text=", wallapop: "https://it.wallapop.com/app/search?keywords=", facebook: "https://www.facebook.com/marketplace/search/?query=" }[item.platform] + q;
+      }
+
+      function photoKw(item) {
+        const r = state.radars.find((x) => x.id === item.radarId);
+        return encodeURIComponent((item.kw || (r ? r.keyword : item.title)).split(/\s+/)[0]);
+      }
+      function chipInput(boxId, typerId, hidId, cls) {
+        let words = [];
+        const box = document.getElementById(boxId), typer = document.getElementById(typerId), hid = document.getElementById(hidId);
+        function render() {
+          box.querySelectorAll(".chip").forEach((c) => c.remove());
+          words.forEach((w, i) => {
+            const c = document.createElement("span");
+            c.className = "chip inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold " + cls;
+            c.innerHTML = `${w.replace(/[<>&"]/g, "")} <button type="button" data-i="${i}" class="font-bold">×</button>`;
+            box.insertBefore(c, typer);
+          });
+          hid.value = words.join(",");
+        }
+        function commit() {
+          const w = typer.value.replace(/,/g, "").trim();
+          if (w && !words.includes(w)) words.push(w);
+          typer.value = ""; render();
+        }
+        typer.addEventListener("input", () => { if (typer.value.includes(",")) commit(); });
+        typer.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); commit(); }
+          else if (e.key === "Backspace" && !typer.value && words.length) { words.pop(); render(); }
+        });
+        box.addEventListener("click", (e) => {
+          const b = e.target.closest("button[data-i]");
+          if (b) { words.splice(Number(b.dataset.i), 1); render(); } else typer.focus();
+        });
+        return { set: (a) => { words = [...a]; render(); }, commit, get: () => words };
+      }
+      const exChips = chipInput("excludeBox", "excludeTyper", "inputRadarExclude", "bg-rose-50 text-rose-700");
+      const kwChips = chipInput("kwBox", "kwTyper", "inputRadarKeyword", "bg-emerald-50 text-emerald-700");
+      function setExclude(a) { exChips.set(a); }
+      function commitTyped() { exChips.commit(); kwChips.commit(); }
+      function scrollToResults() {
+        if (window.innerWidth < 1024) document.getElementById("resultsTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      window.imgErr = function (el) {
+        if (!el.dataset.t) {
+          el.dataset.t = "1";
+          el.src = `https://loremflickr.com/800/600/${el.dataset.k || "product"}?lock=${(el.src.length % 90) + 1}`;
+        } else {
+          el.onerror = null;
+          el.src = buildFallbackSvg(el.alt);
+        }
+      };
+      const API = location.protocol === "file:" ? "http://localhost:3000" : "";
+      const cityCache = {};
+      async function cityCoords(city) {
+        const k = (city || "").toLowerCase();
+        if (ITALIAN_CITIES[k]) return ITALIAN_CITIES[k];
+        if (k in cityCache) return cityCache[k];
+        try {
+          const j = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q=" + encodeURIComponent(city + ", Italia"))).json();
+          cityCache[k] = j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null;
+        } catch (e) { cityCache[k] = null; }
+        return cityCache[k];
+      }
+      async function fetchReal(radar) {
+        const out = [];
+        for (const kw of radar.keywords || [radar.keyword]) {
+          const ctl = new AbortController();
+          setTimeout(() => ctl.abort(), 12000);
+          const r = await fetch(`${API}/api/search?q=${encodeURIComponent(kw)}`, { signal: ctl.signal });
+          if (!r.ok) throw new Error("server");
+          const pool = (await r.json()).items.filter((i) => i.price > 0 && !(radar.exclude || []).some((w) => `${i.title} ${i.description}`.toLowerCase().includes(w.toLowerCase())));
+          const sorted = pool.map((i) => i.price).sort((a, b) => a - b), mid = Math.floor(sorted.length / 2);
+          const trim = sorted.length >= 10 ? Math.floor(sorted.length * 0.1) : 0, core = sorted.slice(trim, sorted.length - trim);
+          const med = sorted.length >= 5 ? Math.round(core.reduce((a, b) => a + b, 0) / core.length) : 0;
+          const items = pool.filter((i) => i.price <= radar.maxPrice && i.photos.length);
+          for (const i of items) {
+            const t = `${i.title} ${i.description}`.toLowerCase();
+            if ((radar.exclude || []).some((w) => t.includes(w.toLowerCase()))) continue;
+            const c = (await cityCoords(i.city)) || { lat: state.home.lat, lng: state.home.lng };
+            out.push({ ...i, id: "real_" + i.id, radarId: radar.id, kw, real: true, avgPrice: med, avgN: pool.length, neighborhood: "", city: i.city || "Italia", lat: c.lat, lng: c.lng, delivery: "both", isNew: i.minutesAgo < 15 });
+          }
+        }
+        return out;
+      }
+      function saveData() {
+        try { localStorage.setItem("radarUsato_data_v2", JSON.stringify({ radars: state.radars, listings: state.listings })); } catch (e) {}
+      }
+      try {
+        const d = JSON.parse(localStorage.getItem("radarUsato_data_v2"));
+        if (d && d.radars && d.listings) { state.radars = d.radars; state.listings = d.listings; }
+      } catch (e) {}
+
+      // Genera annunci per un radar rispettando prezzo, piattaforma, raggio ed esclusioni
+      function generateListings(radar, n) {
+        const plats = radar.platform === "all" ? ["subito", "vinted", "wallapop", "facebook"] : [radar.platform];
+        const adj = ["Ottime condizioni", "Come nuovo", "Completo di accessori", "Usato pochissimo", "Perfettamente funzionante", "Con garanzia"];
+        const hoods = ["Centro", "Zona nord", "Zona stazione", "Zona ospedale", "Quartiere universitario", "Zona sud"];
+        const bad = (radar.exclude || []).map((w) => w.toLowerCase());
+        const lim = radar.maxKm && radar.maxKm < 9999 ? radar.maxKm : 60;
+        const seed = Date.now(), kws = radar.keywords || [radar.keyword], out = [];
+        for (let i = 0; i < n; i++) {
+          const platform = plats[(i + Math.floor(Math.random() * 4)) % plats.length];
+          const price = Math.max(5, Math.round(radar.maxPrice * (0.45 + Math.random() * 0.5)));
+          const dist = Math.max(0.4, Math.random() * lim * 0.9), ang = Math.random() * 2 * Math.PI;
+          const kw = kws[i % kws.length], tag = encodeURIComponent(kw.split(/\s+/)[0]);
+          const title = `${kw} — ${adj[(i + Math.floor(Math.random() * 6)) % 6]}`;
+          if (bad.some((w) => title.toLowerCase().includes(w))) continue;
+          out.push({
+            id: `lst_${seed}_${i}`, radarId: radar.id, gen: true, kw, title, price,
+            avgPrice: Math.round(price * (1.2 + Math.random() * 0.3)), platform,
+            city: state.home.city, neighborhood: hoods[Math.floor(Math.random() * 6)],
+            lat: Number((state.home.lat + (dist / 111) * Math.sin(ang)).toFixed(5)),
+            lng: Number((state.home.lng + (dist / (111 * Math.cos((state.home.lat * Math.PI) / 180))) * Math.cos(ang)).toFixed(5)),
+            delivery: platform === "vinted" ? "shipping" : platform === "facebook" ? "pickup" : "both",
+            minutesAgo: i === 0 ? 0 : Math.floor(Math.random() * 50) + 1, isNew: i === 0,
+            description: `Annuncio intercettato dal radar "${radar.keyword}" (max ${radar.maxPrice}€). Oggetto tenuto con cura, funzionante, disponibile per ritiro a mano o spedizione.`,
+            photos: [1, 2, 3].map((k) => `https://loremflickr.com/800/600/${tag}?lock=${(seed % 1000) + i * 3 + k}`)
+          });
+        }
+        return out;
+      }
+
+      // 3. Formula di Haversine per calcolare la distanza reale in km tra due coordinate
+      function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+        const R = 6371; // Raggio Terra in km
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLon = ((lon2 - lon1) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos((lat1 * Math.PI) / 180) *
+            Math.cos((lat2 * Math.PI) / 180) *
+            Math.sin(dLon / 2) *
+            Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+      }
+
+      function formatDistance(km) {
+        if (km < 1) {
+          return `${Math.max(100, Math.round(km * 1000))} m`;
+        }
+        return `${km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)} km`;
+      }
+
+      // Geocoding deterministico per l'indirizzo di casa inserito dall'utente
+      function resolveHomeCoordinates(street, city) {
+        const normCity = city.trim().toLowerCase();
+        let base = ITALIAN_CITIES[normCity];
+
+        if (!base) {
+          // Ricerca parziale tra le città note
+          const foundKey = Object.keys(ITALIAN_CITIES).find(
+            (k) => normCity.includes(k) || k.includes(normCity)
+          );
+          if (foundKey) {
+            base = ITALIAN_CITIES[foundKey];
+          }
+        }
+
+        // Se città non presente in elenco, genera coordinate deterministiche in Italia centrale
+        if (!base) {
+          let hash = 0;
+          for (let i = 0; i < normCity.length; i++) {
+            hash = (hash * 31 + normCity.charCodeAt(i)) % 1000;
+          }
+          base = {
+            lat: 42.5 + (hash / 1000) * 3.0,
+            lng: 10.5 + ((hash % 250) / 250) * 3.2
+          };
+        }
+
+        // Piccolo scostamento deterministico basato sulla via e numero civico
+        let streetHash = 0;
+        const normStreet = street.trim().toLowerCase();
+        for (let i = 0; i < normStreet.length; i++) {
+          streetHash = (streetHash * 17 + normStreet.charCodeAt(i)) % 200;
+        }
+        const offsetLat = ((streetHash - 100) / 100) * 0.012;
+        const offsetLng = (((streetHash * 3) % 200 - 100) / 100) * 0.015;
+
+        return {
+          lat: Number((base.lat + offsetLat).toFixed(5)),
+          lng: Number((base.lng + offsetLng).toFixed(5))
+        };
+      }
+
+      // Notifica Toast
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        const bgClass =
+          type === "success"
+            ? "bg-slate-900 text-white border-slate-700"
+            : "bg-indigo-600 text-white border-indigo-500";
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium card-enter ${bgClass}`;
+        toast.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px)";
+          toast.style.transition = "all 0.25s ease";
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      // Copia negli appunti compatibile anche con iframe/preview
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          console.error("Errore copia:", err);
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // Genera messaggio precompilato contestuale
+      function buildSellerMessage(listing, distanceKm) {
+        const distLabel = formatDistance(distanceKm);
+        if (listing.delivery === "pickup") {
+          return `Ciao! È ancora disponibile "${listing.title}" a ${listing.price}€? Abito a ${distLabel} da ${listing.city} (${listing.neighborhood}) e posso passare a ritirarlo anche oggi.`;
+        }
+        if (listing.delivery === "shipping") {
+          return `Ciao! È ancora disponibile "${listing.title}" a ${listing.price}€? Sarei pronto ad acquistarlo subito con spedizione tracciata.`;
+        }
+        return `Ciao! È ancora disponibile "${listing.title}" a ${listing.price}€? Sono a ${distLabel} da ${listing.city} e posso ritirarlo a mano oppure procedere con spedizione.`;
+      }
+
+      // 4. Aggiornamento Header Indirizzo Casa
+      function renderHeaderHome() {
+        const label = document.getElementById("headerHomeLabel");
+        label.textContent = `Casa: ${state.home.street}, ${state.home.city}`;
+      }
+
+      // 5. Render Sidebar Radar
+      function renderSidebarRadars() {
+        state.radars.forEach((r) => { r.active = true; });
+        saveData();
+        document.getElementById("allLabel").textContent = (state.visibleRadars ? state.visibleRadars.length + " ricerche selezionate" : "Tutte le ricerche") + " ▾";
+        const container = document.getElementById("radarListContainer");
+        const activeCount = state.radars.filter((r) => r.active).length;
+        document.getElementById("activeRadarCountBadge").textContent = `${state.radars.length} ricerche`;
+        document.getElementById("totalListingsPill").textContent = state.listings.length;
+
+        const btnAll = document.getElementById("btnSelectAllRadars");
+        if (state.selectedRadarId === "all") {
+          btnAll.className =
+            "w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-xs";
+          document.getElementById("totalListingsPill").className =
+            "text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-bold";
+        } else {
+          btnAll.className =
+            "w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold transition bg-white hover:bg-slate-100 text-slate-700 border border-slate-200";
+          document.getElementById("totalListingsPill").className =
+            "text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold";
+        }
+
+        container.innerHTML = "";
+
+        state.radars.forEach((radar) => {
+          const isSelected = state.selectedRadarId === radar.id;
+          const matchingCount = state.listings.filter((item) => item.radarId === radar.id).length;
+
+          const card = document.createElement("div");
+          card.className = `p-3 rounded-xl border transition ${
+            isSelected
+              ? "border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-200"
+              : "border-slate-200 bg-white hover:border-slate-300"
+          } ${!radar.active ? "opacity-60" : ""}`;
+
+          const platLabel = radar.platform === "all" ? "Tutte" : PLATFORMS[radar.platform]?.name || radar.platform;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-action="select-radar" data-id="${radar.id}" class="text-left flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">${radar.keyword}</span>
+                  <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 shrink-0">${matchingCount}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
+                  <span>Max <strong class="text-slate-700">${radar.maxPrice}€</strong></span>
+                  <span>•</span>
+                  <span>${platLabel}</span>
+                </div>
+              </button>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="toggle-notify" data-id="${radar.id}"
+                  title="${radar.notify ? "Notifiche attive: ti avviso per ogni nuovo annuncio" : "Attiva le notifiche per questa ricerca"}"
+                  class="p-1 rounded-lg transition ${radar.notify ? "text-amber-500 bg-amber-50" : "text-slate-400 hover:text-amber-500 hover:bg-amber-50"}">
+                  <svg class="w-4 h-4" fill="${radar.notify ? "currentColor" : "none"}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                </button>
+                <button type="button" data-action="edit-radar" data-id="${radar.id}" title="Modifica ricerca"
+                  class="p-1 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.83a2 2 0 01-1.003.55L7 17l.62-3.825A2 2 0 018.172 12.17z"/></svg>
+                </button>
+                <!-- Elimina Radar -->
+                <button type="button" data-action="delete-radar" data-id="${radar.id}"
+                  title="Elimina ricerca"
+                  class="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            ${
+              radar.exclude && radar.exclude.length > 0
+                ? `<div class="mt-2 pt-1.5 border-t border-slate-100 flex flex-wrap gap-1">
+                    ${radar.exclude
+                      .slice(0, 4)
+                      .map(
+                        (w) =>
+                          `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 line-through">${w}</span>`
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      // 6. Filtraggio, Ordinamento e Render Griglia Annunci
+      function renderListings() {
+        const grid = document.getElementById("listingsGrid");
+        const emptyBox = document.getElementById("emptyStateBox");
+
+        // Enrich con distanza calcolata dinamicamente da casa
+        const enriched = state.listings.map((item) => {
+          const distanceKm = calculateDistanceKm(
+            state.home.lat,
+            state.home.lng,
+            item.lat,
+            item.lng
+          );
+          const avg = item.real && item.avgPrice ? item.avgPrice : 0;
+          const discountPct = avg ? Math.max(0, Math.round(((avg - item.price) / avg) * 100)) : 0;
+          const savingsEur = avg ? Math.max(0, avg - item.price) : 0;
+          return { ...item, distanceKm, discountPct, savingsEur, avg };
+        });
+
+        // Applica filtri
+        const q = state.searchQuery.trim().toLowerCase();
+        let filtered = enriched.filter((item) => {
+          if (state.selectedRadarId === "all" && state.visibleRadars && !state.visibleRadars.includes(item.radarId)) return false;
+          const rd = state.radars.find((r) => r.id === item.radarId);
+          if (rd) {
+            if (!rd.active || item.price > rd.maxPrice) return false;
+            if (rd.platform !== "all" && item.platform !== rd.platform) return false;
+            if (rd.maxKm && rd.maxKm < 9999 && item.delivery !== "shipping" && item.distanceKm > rd.maxKm) return false;
+            const t = `${item.title} ${item.description}`.toLowerCase();
+            if ((rd.exclude || []).some((w) => t.includes(w.toLowerCase()))) return false;
+          }
+          // Radar selezionato
+          if (state.selectedRadarId !== "all" && item.radarId !== state.selectedRadarId) {
+            return false;
+          }
+          // Piattaforma selezionata
+          if (state.selectedPlatform !== "all" && item.platform !== state.selectedPlatform) {
+            return false;
+          }
+          // Filtro distanza / consegna
+          if (state.distanceFilter === "5" && item.distanceKm > 5) return false;
+          if (state.distanceFilter === "15" && item.distanceKm > 15) return false;
+          if (state.distanceFilter === "50" && item.distanceKm > 50) return false;
+          if (state.distanceFilter === "pickup" && item.delivery === "shipping") return false;
+          if (state.distanceFilter === "shipping" && item.delivery === "pickup") return false;
+
+          // Ricerca testuale
+          if (q) {
+            const haystack = `${item.title} ${item.city} ${item.neighborhood} ${item.description}`.toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // Ordinamento
+        filtered.sort((a, b) => {
+          if (state.sortBy === "distance") return a.distanceKm - b.distanceKm;
+          if (state.sortBy === "discount") return b.discountPct - a.discountPct;
+          if (state.sortBy === "price_asc") return a.price - b.price;
+          return a.minutesAgo - b.minutesAgo;
+        });
+
+        // Aggiorna contatori e badge filtri attivi
+        document.getElementById("resultsCountText").textContent = filtered.length;
+        const selR = state.radars.find((r) => r.id === state.selectedRadarId);
+        document.getElementById("resultsTitle").innerHTML = `${selR ? "Ricerca: " + selR.keyword : state.visibleRadars ? state.visibleRadars.length + " ricerche selezionate" : "Tutte le ricerche"} <span>· ${filtered.length} ${filtered.length === 1 ? "annuncio" : "annunci"}</span>`;
+        const hasFilters =
+          state.selectedPlatform !== "all" ||
+          state.selectedRadarId !== "all" ||
+          state.distanceFilter !== "all" ||
+          q.length > 0;
+
+        const btnReset = document.getElementById("btnResetFilters");
+        const filterSummary = document.getElementById("activeFilterSummary");
+
+        if (hasFilters) {
+          btnReset.classList.remove("hidden");
+          const parts = [];
+          if (state.selectedPlatform !== "all") parts.push(PLATFORMS[state.selectedPlatform].name);
+          if (state.selectedRadarId !== "all") {
+            const rad = state.radars.find((r) => r.id === state.selectedRadarId);
+            if (rad) parts.push(`Ricerca: ${rad.keyword}`);
+          }
+          if (state.distanceFilter !== "all") parts.push(`Filtro: ${state.distanceFilter}`);
+          if (q) parts.push(`"${q}"`);
+          filterSummary.textContent = parts.join(" • ");
+          filterSummary.classList.remove("hidden");
+        } else {
+          btnReset.classList.add("hidden");
+          filterSummary.classList.add("hidden");
+        }
+
+        // Render cards
+        grid.innerHTML = "";
+        if (filtered.length === 0) {
+          emptyBox.classList.remove("hidden");
+          return;
+        }
+        emptyBox.classList.add("hidden");
+
+        filtered.forEach((item) => {
+          const plat = PLATFORMS[item.platform] || PLATFORMS.subito;
+          const fallbackUri = buildFallbackSvg(item.title);
+          const deliveryBadge =
+            item.delivery === "pickup"
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Ritiro a mano</span>`
+              : item.delivery === "shipping"
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Spedizione</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Ritiro / Sped.</span>`;
+
+          const card = document.createElement("article");
+          card.className =
+            "group bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden card-enter";
+
+          card.innerHTML = `
+            <!-- Immagine & Badge sovrapposti -->
+            <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden cursor-pointer" data-action="open-detail" data-id="${item.id}">
+              <img src="${item.photos[0]}" alt="${item.title}"
+                referrerpolicy="no-referrer" data-k="${photoKw(item)}" onerror="imgErr(this)"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+
+              <!-- Top Left: Piattaforma + Appena uscito -->
+              <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shadow-sm ${plat.badgeClass}">
+                  ${plat.name}
+                </span>
+                ${
+                  item.isNew
+                    ? `<span class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-white shadow-sm">Appena uscito</span>`
+                    : ""
+                }
+              </div>
+
+              <!-- Top Right: Sconto % -->
+              ${
+                item.discountPct > 0
+                  ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900/90 text-emerald-400 backdrop-blur-xs shadow-sm">
+                      -${item.discountPct}%
+                    </span>`
+                  : ""
+              }
+
+              <!-- Bottom Strip: Tempo & Numero Foto -->
+              <div class="absolute bottom-2.5 inset-x-3 flex items-center justify-between text-[11px] font-semibold text-white">
+                <span class="px-2 py-0.5 rounded-md bg-slate-900/70 backdrop-blur-xs">
+                  ${item.minutesAgo <= 1 ? "1 min fa" : `${item.minutesAgo} min fa`}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/70 backdrop-blur-xs">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  ${item.photos.length} foto
+                </span>
+              </div>
+            </div>
+
+            <!-- Corpo Card -->
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <!-- Titolo -->
+                <h3 data-action="open-detail" data-id="${item.id}"
+                  class="font-bold text-slate-900 text-sm sm:text-[15px] leading-snug line-clamp-2 hover:text-indigo-600 cursor-pointer transition">
+                  ${item.title}
+                </h3>
+
+                <!-- Prezzo, Media, Risparmio -->
+                <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-xl font-extrabold text-slate-900">${item.price} €</span>
+                    ${item.avg ? `<button type="button" data-action="explain-avg" data-id="${item.id}" class="text-xs font-medium text-slate-400 underline decoration-dotted hover:text-indigo-600" title="Tocca per vedere come è calcolata">media ${item.avg} € ⓘ</button>` : ""}
+                  </div>
+                  ${
+                    item.savingsEur > 0
+                      ? `<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Risparmi ${item.savingsEur}€</span>`
+                      : ""
+                  }
+                </div>
+              </div>
+
+              <!-- Posizione e Distanza dinamica da casa -->
+              <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 text-slate-600 min-w-0">
+                    <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span class="truncate font-medium">${item.city} (${item.neighborhood})</span>
+                  </div>
+                  <span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md shrink-0">
+                    a ${formatDistance(item.distanceKm)}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  ${deliveryBadge}
+                  <span class="text-[11px] text-slate-400">da casa tua</span>
+                </div>
+              </div>
+
+              <!-- Azioni Card -->
+              <a href="${linkFor(item)}" target="_blank" rel="noopener" class="block text-center py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">${item.url ? "Vai all'annuncio ↗" : "Cerca sul sito ↗"}</a>
+              <div class="pt-2 flex items-center gap-2">
+                <button type="button" data-action="open-detail" data-id="${item.id}"
+                  class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition text-center shadow-xs">
+                  Dettagli &amp; Foto
+                </button>
+                <button type="button" data-action="copy-msg" data-id="${item.id}"
+                  title="Copia messaggio rapido per il venditore"
+                  class="py-2 px-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition flex items-center gap-1 shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  </svg>
+                  <span>Copia msg</span>
+                </button>
+                <button type="button" data-action="hide-item" data-id="${item.id}"
+                  title="Nascondi questo annuncio"
+                  class="p-2 rounded-xl border border-slate-200 hover:border-rose-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition shrink-0">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          grid.appendChild(card);
+        });
+      }
+
+      // 7. Apertura Modale Dettagli & Galleria
+      function openDetailModal(listingId) {
+        const item = state.listings.find((l) => l.id === listingId);
+        if (!item) return;
+
+        const distanceKm = calculateDistanceKm(state.home.lat, state.home.lng, item.lat, item.lng);
+        const avg = item.real && item.avgPrice ? item.avgPrice : 0;
+        const discountPct = avg ? Math.max(0, Math.round(((avg - item.price) / avg) * 100)) : 0;
+        const savingsEur = avg ? Math.max(0, avg - item.price) : 0;
+        const plat = PLATFORMS[item.platform] || PLATFORMS.subito;
+        const fallbackUri = buildFallbackSvg(item.title);
+
+        const platBadge = document.getElementById("detailPlatformBadge");
+        platBadge.textContent = plat.name;
+        platBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold text-white shrink-0 ${plat.badgeClass}`;
+
+        document.getElementById("detailTimeBadge").textContent =
+          item.minutesAgo <= 1 ? "Pubblicato 1 minuto fa" : `Pubblicato ${item.minutesAgo} minuti fa`;
+
+        const mainPhoto = document.getElementById("detailMainPhoto");
+        mainPhoto.src = item.photos[0];
+        delete mainPhoto.dataset.t;
+        mainPhoto.dataset.k = photoKw(item);
+        mainPhoto.onerror = function () { imgErr(this); };
+
+        const discountTag = document.getElementById("detailDiscountTag");
+        if (discountPct > 0) {
+          discountTag.textContent = `-${discountPct}%`;
+          discountTag.classList.remove("hidden");
+        } else {
+          discountTag.classList.add("hidden");
+        }
+
+        // Miniature cliccabili
+        const thumbsContainer = document.getElementById("detailThumbnails");
+        thumbsContainer.innerHTML = "";
+        item.photos.forEach((photoUrl, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `aspect-[4/3] rounded-lg overflow-hidden border-2 transition ${
+            idx === 0 ? "border-indigo-600 ring-2 ring-indigo-100" : "border-transparent opacity-75 hover:opacity-100"
+          }`;
+          btn.innerHTML = `<img src="${photoUrl}" alt="Foto ${idx + 1}" referrerpolicy="no-referrer" data-k="${photoKw(item)}" onerror="imgErr(this)" class="w-full h-full object-cover" />`;
+          btn.addEventListener("click", () => {
+            mainPhoto.src = photoUrl;
+            Array.from(thumbsContainer.children).forEach((child, cIdx) => {
+              child.className = `aspect-[4/3] rounded-lg overflow-hidden border-2 transition ${
+                cIdx === idx ? "border-indigo-600 ring-2 ring-indigo-100" : "border-transparent opacity-75 hover:opacity-100"
+              }`;
+            });
+          });
+          thumbsContainer.appendChild(btn);
+        });
+
+        document.getElementById("detailDistancePill").textContent = formatDistance(distanceKm);
+        document.getElementById("detailHomeOrigin").textContent = `${state.home.street}, ${state.home.city}`;
+        document.getElementById("detailItemDest").textContent = `${item.city} (${item.neighborhood})`;
+        document.getElementById("detailTitle").textContent = item.title;
+        state.detailAvg = { avg, n: item.avgN };
+        const dl = document.getElementById("detailLink");
+        dl.href = linkFor(item);
+        dl.textContent = item.url ? "Vai all'annuncio ↗" : "Cerca sul sito ↗";
+        document.getElementById("detailPrice").textContent = `${item.price} €`;
+        document.getElementById("detailAvgPrice").textContent = avg ? `${avg} €` : "n/d";
+        document.getElementById("detailMargin").textContent = avg ? `+${savingsEur} €` : "n/d";
+        document.getElementById("detailDescription").textContent = item.description;
+        document.getElementById("detailMessageInput").value = buildSellerMessage(item, distanceKm);
+
+        document.getElementById("detailModal").classList.remove("hidden");
+      }
+
+      // 8. Simulazione arrivo nuovo annuncio (su un radar attivo, a rotazione)
+      function triggerSimulatedArrival() {
+        const act = state.radars.filter((r) => r.active);
+        if (!act.length) { showToast("Nessuna ricerca disponibile"); return; }
+        const radar = act[simulationIndex++ % act.length];
+        const [it] = generateListings(radar, 1);
+        if (!it) return;
+        it.minutesAgo = 0; it.isNew = true;
+        state.listings.unshift(it);
+        renderSidebarRadars();
+        renderListings();
+        showToast(`Nuovo annuncio su "${radar.keyword}": ${it.price}€`);
+        if (radar.notify && "Notification" in window && Notification.permission === "granted") {
+          new Notification(`Nuovo annuncio: ${radar.keyword}`, { body: `${it.title} — ${it.price}€` });
+        }
+      }
+
+      // 9. Gestione Eventi UI
+      // Apertura modale Indirizzo Casa
+      document.getElementById("btnOpenHomeModal").addEventListener("click", () => {
+        document.getElementById("inputHomeStreet").value = state.home.street;
+        document.getElementById("inputHomeCity").value = state.home.city;
+        document.getElementById("homeModal").classList.remove("hidden");
+      });
+
+      // Pulsanti rapidi indirizzo nel modale Casa
+      document.getElementById("quickAddressButtons").addEventListener("click", (e) => {
+        const btn = e.target.closest(".quick-addr-btn");
+        if (!btn) return;
+        document.getElementById("inputHomeStreet").value = btn.dataset.street;
+        document.getElementById("inputHomeCity").value = btn.dataset.city;
+      });
+
+      // Salvataggio form Indirizzo Casa
+      document.getElementById("homeAddressForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const street = document.getElementById("inputHomeStreet").value.trim();
+        const city = document.getElementById("inputHomeCity").value.trim();
+        if (!street || !city) return;
+
+        let coords = null, exact = false;
+        try {
+          const ctl = new AbortController();
+          setTimeout(() => ctl.abort(), 6000);
+          const res = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q=" + encodeURIComponent(`${street}, ${city}, Italia`), { signal: ctl.signal });
+          const j = await res.json();
+          if (j[0]) { coords = { lat: Number(Number(j[0].lat).toFixed(5)), lng: Number(Number(j[0].lon).toFixed(5)) }; exact = true; }
+        } catch (err) {}
+        if (!coords) coords = resolveHomeCoordinates(street, city);
+        state.home = {
+          street,
+          city,
+          lat: coords.lat,
+          lng: coords.lng
+        };
+
+        try {
+          localStorage.setItem("radarUsato_home_v1", JSON.stringify(state.home));
+        } catch (err) {
+          // Ignora eventuale blocco storage
+        }
+
+        renderHeaderHome();
+        renderListings();
+        document.getElementById("homeModal").classList.add("hidden");
+        showToast(exact ? `Casa aggiornata: ${street}, ${city}` : `Casa aggiornata (posizione approssimata, sei offline?): ${street}, ${city}`);
+      });
+
+      // Apertura modale Nuova Ricerca
+      function openNewRadarModal() {
+        document.getElementById("newRadarForm").reset();
+        setExclude([]);
+        kwChips.set([]);
+        document.getElementById("inputRadarId").value = "";
+        document.getElementById("radarModalTitle").textContent = "Crea nuova ricerca";
+        document.getElementById("inputRadarMaxPrice").value = 350;
+        document.getElementById("newRadarModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("kwTyper").focus(), 50);
+      }
+
+      document.getElementById("btnOpenNewRadarModal").addEventListener("click", openNewRadarModal);
+      document.getElementById("btnSidebarNewRadar").addEventListener("click", openNewRadarModal);
+
+      // Crea o modifica un radar con i propri valori
+      document.getElementById("newRadarForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        commitTyped();
+        const kws = kwChips.get();
+        if (!kws.length) { showToast("Aggiungi almeno un oggetto da monitorare"); return; }
+        const keyword = kws.join(", ");
+        const vals = {
+          keyword, keywords: kws,
+          maxPrice: Math.max(5, Number(document.getElementById("inputRadarMaxPrice").value) || 300),
+          platform: document.getElementById("inputRadarPlatform").value,
+          exclude: document.getElementById("inputRadarExclude").value.split(",").map((s) => s.trim()).filter(Boolean),
+          maxKm: Number(document.getElementById("inputRadarKm").value) || 9999
+        };
+        const editId = document.getElementById("inputRadarId").value;
+        let radar = editId && state.radars.find((r) => r.id === editId);
+        if (radar) {
+          Object.assign(radar, vals);
+          state.listings = state.listings.filter((l) => !(l.radarId === editId && l.gen));
+        } else {
+          radar = { id: "rad_" + Date.now(), active: true, notify: true, ...vals };
+          if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+          state.radars.unshift(radar);
+        }
+        document.getElementById("newRadarModal").classList.add("hidden");
+        showToast("Sto cercando gli annunci…");
+        let real = null;
+        try { real = await fetchReal(radar); } catch (err) { real = null; }
+        state.listings = state.listings.filter((l) => l.radarId !== radar.id);
+        if (real && real.length) { radar.real = true; state.listings.unshift(...real); }
+        else {
+          radar.real = false;
+          state.listings.unshift(...generateListings(radar, Math.min(12, 4 * kws.length)));
+          showToast("Server non raggiunto o nessun risultato: mostro annunci di esempio");
+        }
+        state.selectedRadarId = radar.id;
+        state.selectedPlatform = "all";
+        updatePlatformTabsUI();
+        renderSidebarRadars();
+        renderListings();
+        document.getElementById("newRadarModal").classList.add("hidden");
+        showToast(editId ? `Ricerca "${keyword}" aggiornata` : `Ricerca "${keyword}" creata!`);
+      });
+
+      // Chiusura modali (bottoni X, Annulla o click sullo sfondo)
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const modalId = btn.dataset.closeModal;
+          document.getElementById(modalId)?.classList.add("hidden");
+        });
+      });
+
+      ["homeModal", "newRadarModal", "detailModal", "pickerModal", "infoModal"].forEach((modalId) => {
+        const overlay = document.getElementById(modalId);
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) {
+            overlay.classList.add("hidden");
+          }
+        });
+      });
+
+      // Copia messaggio dal modale dettaglio
+      document.getElementById("btnDetailCopyMsg").addEventListener("click", () => {
+        const msg = document.getElementById("detailMessageInput").value;
+        copyTextToClipboard(msg);
+        showToast("Messaggio copiato negli appunti!");
+      });
+
+      // Tab Piattaforme
+      function updatePlatformTabsUI() {
+        document.querySelectorAll(".platform-tab").forEach((tab) => {
+          const isCurrent = tab.dataset.platform === state.selectedPlatform;
+          if (isCurrent) {
+            tab.className =
+              "platform-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-slate-900 text-white shadow-xs flex items-center gap-1.5";
+          } else {
+            tab.className =
+              "platform-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200/70 flex items-center gap-1.5";
+          }
+        });
+      }
+
+      document.getElementById("platformTabsContainer").addEventListener("click", (e) => {
+        const tab = e.target.closest(".platform-tab");
+        if (!tab) return;
+        state.selectedPlatform = tab.dataset.platform;
+        updatePlatformTabsUI();
+        renderListings();
+      });
+
+      // Ricerca testuale, distanza e ordinamento
+      const searchInput = document.getElementById("searchInput");
+      const btnClearSearch = document.getElementById("btnClearSearch");
+
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        btnClearSearch.classList.toggle("hidden", state.searchQuery.length === 0);
+        renderListings();
+      });
+
+      btnClearSearch.addEventListener("click", () => {
+        state.searchQuery = "";
+        searchInput.value = "";
+        btnClearSearch.classList.add("hidden");
+        renderListings();
+      });
+
+      document.getElementById("distanceSelect").addEventListener("change", (e) => {
+        state.distanceFilter = e.target.value;
+        renderListings();
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        state.sortBy = e.target.value;
+        renderListings();
+      });
+
+      // Reset tutti i filtri
+      function resetAllFilters() {
+        state.visibleRadars = null;
+        state.selectedPlatform = "all";
+        state.selectedRadarId = "all";
+        state.distanceFilter = "all";
+        state.searchQuery = "";
+        state.sortBy = "recent";
+
+        searchInput.value = "";
+        btnClearSearch.classList.add("hidden");
+        document.getElementById("distanceSelect").value = "all";
+        document.getElementById("sortSelect").value = "recent";
+        updatePlatformTabsUI();
+        renderSidebarRadars();
+        renderListings();
+      }
+
+      document.getElementById("btnResetFilters").addEventListener("click", resetAllFilters);
+      document.getElementById("btnEmptyReset").addEventListener("click", resetAllFilters);
+
+      // Event Delegation Sidebar Radar
+      document.getElementById("btnSelectAllRadars").addEventListener("click", () => {
+        openRadarPicker();
+      });
+
+      document.getElementById("radarListContainer").addEventListener("click", (e) => {
+        const actionBtn = e.target.closest("[data-action]");
+        if (!actionBtn) return;
+
+        const action = actionBtn.dataset.action;
+        const id = actionBtn.dataset.id;
+
+        if (action === "edit-radar") {
+          const r = state.radars.find((x) => x.id === id);
+          if (!r) return;
+          openNewRadarModal();
+          document.getElementById("inputRadarId").value = r.id;
+          document.getElementById("radarModalTitle").textContent = "Modifica ricerca";
+          kwChips.set(r.keywords || [r.keyword]);
+          document.getElementById("inputRadarMaxPrice").value = r.maxPrice;
+          document.getElementById("inputRadarPlatform").value = r.platform;
+          setExclude(r.exclude || []);
+          document.getElementById("inputRadarKm").value = String(r.maxKm || 9999);
+        } else if (action === "select-radar") {
+          state.selectedRadarId = id;
+          setTimeout(scrollToResults, 50);
+          renderSidebarRadars();
+          renderListings();
+        } else if (action === "toggle-notify") {
+          const radar = state.radars.find((r) => r.id === id);
+          if (radar) {
+            radar.notify = !radar.notify;
+            if (radar.notify && "Notification" in window && Notification.permission === "default") Notification.requestPermission();
+            renderSidebarRadars();
+            renderListings();
+            showToast(
+              radar.notify ? `Notifiche attivate per "${radar.keyword}"` : `Notifiche disattivate per "${radar.keyword}"`
+            );
+          }
+        } else if (action === "delete-radar") {
+          state.radars = state.radars.filter((r) => r.id !== id);
+          if (state.selectedRadarId === id) {
+            state.selectedRadarId = "all";
+          }
+          renderSidebarRadars();
+          renderListings();
+          showToast("Ricerca eliminata");
+        }
+      });
+
+      // Event Delegation Griglia Annunci
+      document.getElementById("listingsGrid").addEventListener("click", (e) => {
+        const actionEl = e.target.closest("[data-action]");
+        if (!actionEl) return;
+
+        const action = actionEl.dataset.action;
+        const id = actionEl.dataset.id;
+
+        if (action === "explain-avg") {
+          const it = state.listings.find((l) => l.id === id);
+          showAvgInfo(it && it.real ? it.avgPrice : 0, it && it.avgN);
+        } else if (action === "open-detail") {
+          openDetailModal(id);
+        } else if (action === "copy-msg") {
+          const item = state.listings.find((l) => l.id === id);
+          if (!item) return;
+          const distKm = calculateDistanceKm(state.home.lat, state.home.lng, item.lat, item.lng);
+          const msg = buildSellerMessage(item, distKm);
+          copyTextToClipboard(msg);
+          showToast("Messaggio pronto copiato negli appunti!");
+        } else if (action === "hide-item") {
+          state.listings = state.listings.filter((l) => l.id !== id);
+          renderSidebarRadars();
+          renderListings();
+          showToast("Annuncio nascosto dal feed");
+        }
+      });
+
+      // Simulazione arrivo nuovo annuncio (desktop & mobile)
+
+      // Chiusura modali con tasto ESC
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("homeModal").classList.add("hidden");
+          document.getElementById("newRadarModal").classList.add("hidden");
+          document.getElementById("detailModal").classList.add("hidden");
+        }
+      });
+
+      // Controllo periodico (ogni 5 min) delle ricerche con annunci veri
+      setInterval(async () => {
+        for (const r of state.radars.filter((x) => x.real)) {
+          try {
+            const fresh = (await fetchReal(r)).filter((i) => !state.listings.some((l) => l.id === i.id));
+            if (!fresh.length) continue;
+            state.listings.unshift(...fresh);
+            renderSidebarRadars(); renderListings();
+            showToast(`${fresh.length} nuovi annunci per "${r.keyword}"`);
+            if (r.notify && "Notification" in window && Notification.permission === "granted") new Notification(`Nuovo annuncio: ${r.keyword}`, { body: `${fresh[0].title} — ${fresh[0].price}€` });
+          } catch (e) {}
+        }
+      }, 300000);
+
+      // 10. Primo render completo
+      renderHeaderHome();
+      renderSidebarRadars();
+      renderListings();
+    });
+  </script>
+</body>
+</html>
